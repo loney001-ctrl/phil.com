@@ -15,6 +15,8 @@ export async function readShowcaseCaseStudies(page: Page): Promise<ShowcaseCaseS
       const href = el.getAttribute('href') || ''
       const slug = href.split('/').filter(Boolean).pop() || ''
       const title = (
+        el.getAttribute('data-title') ||
+        el.querySelector('h3')?.textContent ||
         el.querySelector('.font-extrabold')?.textContent ||
         el.textContent ||
         ''

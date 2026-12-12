@@ -1,3 +1,5 @@
+import {CaseFiles} from './CaseFiles'
+
 const PRIMARY = '#1E3BC8'
 const ACCENT = '#B8FF00'
 
@@ -148,113 +150,11 @@ export default function HomePage() {
             CASE FILES
           </h2>
           <p className="r max-w-[420px] text-base leading-relaxed text-[#6B6B72] md:text-lg">
-            Three mechanisms. Each one was sitting in data the client already had.
+            Every mechanism here was sitting in data the client already had.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <article
-            className="flex min-h-[520px] flex-col gap-5 rounded-[40px] p-8 text-[#F5F5F7]"
-            style={{background: PRIMARY}}
-          >
-            <div className="flex items-center justify-between">
-              <span
-                className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
-                style={{background: ACCENT}}
-              >
-                REFERRAL DENSITY
-              </span>
-              <span className="r text-sm text-[#DCE1FA]">SMSF advisory</span>
-            </div>
-            <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
-              $25K MONTH ON A $1K RETAINER
-            </h3>
-            <p className="r text-lg leading-relaxed text-[#E8EBFB]">
-              Growth wasn&rsquo;t coming from search. It traced back to referral density inside a
-              small cluster of existing clients. The engagement was rebuilt around that signal
-              instead of buying more top-of-funnel traffic.
-            </p>
-            <div className="grow" />
-            <div className="flex items-end justify-between border-t-[1.5px] border-[#F5F5F7] pt-5">
-              <span className="a text-6xl font-black leading-[0.85] tracking-[-0.05em] md:text-[104px]">
-                25×
-              </span>
-              <span className="r text-right text-sm text-[#DCE1FA]">
-                monthly revenue
-                <br />
-                to retainer
-              </span>
-            </div>
-          </article>
-
-          <article className="flex min-h-[520px] flex-col gap-5 rounded-[40px] bg-[#0A0A0A] p-8 text-[#F5F5F7]">
-            <div className="flex items-center justify-between">
-              <span
-                className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
-                style={{background: ACCENT}}
-              >
-                GROUP-BOOKING SIGNAL
-              </span>
-              <span className="r text-sm text-[#9A9AA2]">Fire warden training</span>
-            </div>
-            <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
-              ONE BOOKING. A WHOLE FLOOR.
-            </h3>
-            <p className="r text-lg leading-relaxed text-[#D6D6DB]">
-              Fire warden training isn&rsquo;t bought by individuals. One safety officer books for a
-              floor, a site, a building. The funnel was built for solo buyers; rebuilding it around
-              the group booker changed what a single conversion was worth.
-            </p>
-            <div className="grow" />
-            <div className="flex items-end justify-between border-t-[1.5px] border-[#F5F5F7] pt-5">
-              <span
-                className="a text-4xl font-black leading-[0.9] tracking-[-0.04em] md:text-[56px]"
-                style={{color: ACCENT}}
-              >
-                [RESULT]
-              </span>
-              <span className="r text-right text-sm text-[#9A9AA2]">
-                [Add figure:
-                <br />
-                value per booking]
-              </span>
-            </div>
-          </article>
-
-          <article className="flex min-h-[520px] flex-col gap-5 rounded-[40px] border-[1.5px] border-[#0A0A0A] bg-white p-8">
-            <div className="flex items-center justify-between">
-              <span
-                className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
-                style={{background: ACCENT}}
-              >
-                DENSITY MODEL
-              </span>
-              <span className="r text-sm text-[#6B6B72]">Childcare first aid</span>
-            </div>
-            <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
-              RANK SUBURBS BY DEMAND, NOT VOLUME.
-            </h3>
-            <p className="r text-lg leading-relaxed text-[#3A3A40]">
-              Childcare first aid demand clusters where centres, educators and young families
-              concentrate. Suburbs were scored on that density and rolled out in tiers: full pages
-              where demand is real, hub pages where it isn&rsquo;t.
-            </p>
-            <div className="grow" />
-            <div className="flex items-end justify-between border-t-[1.5px] border-[#0A0A0A] pt-5">
-              <span
-                className="a text-4xl font-black leading-[0.9] tracking-[-0.04em] md:text-[56px]"
-                style={{color: PRIMARY}}
-              >
-                [RESULT]
-              </span>
-              <span className="r text-right text-sm text-[#6B6B72]">
-                [Add figure:
-                <br />
-                leads or bookings per tier]
-              </span>
-            </div>
-          </article>
-        </div>
+        <CaseFiles fallback={<StaticCaseFiles />} />
       </section>
 
       {/* 4b. EMPHASIS */}
@@ -625,6 +525,117 @@ function StepCard({
           {body}
         </p>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Original hard-coded case cards, shown only until the first case study is published in Sanity.
+ */
+function StaticCaseFiles() {
+  return (
+    <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <article
+        className="flex min-h-[520px] flex-col gap-5 rounded-[40px] p-8 text-[#F5F5F7]"
+        style={{background: PRIMARY}}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
+            style={{background: ACCENT}}
+          >
+            REFERRAL DENSITY
+          </span>
+          <span className="r text-sm text-[#DCE1FA]">SMSF advisory</span>
+        </div>
+        <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
+          $25K MONTH ON A $1K RETAINER
+        </h3>
+        <p className="r text-lg leading-relaxed text-[#E8EBFB]">
+          Growth wasn&rsquo;t coming from search. It traced back to referral density inside a small
+          cluster of existing clients. The engagement was rebuilt around that signal instead of
+          buying more top-of-funnel traffic.
+        </p>
+        <div className="grow" />
+        <div className="flex items-end justify-between border-t-[1.5px] border-[#F5F5F7] pt-5">
+          <span className="a text-6xl font-black leading-[0.85] tracking-[-0.05em] md:text-[104px]">
+            25×
+          </span>
+          <span className="r text-right text-sm text-[#DCE1FA]">
+            monthly revenue
+            <br />
+            to retainer
+          </span>
+        </div>
+      </article>
+
+      <article className="flex min-h-[520px] flex-col gap-5 rounded-[40px] bg-[#0A0A0A] p-8 text-[#F5F5F7]">
+        <div className="flex items-center justify-between">
+          <span
+            className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
+            style={{background: ACCENT}}
+          >
+            GROUP-BOOKING SIGNAL
+          </span>
+          <span className="r text-sm text-[#9A9AA2]">Fire warden training</span>
+        </div>
+        <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
+          ONE BOOKING. A WHOLE FLOOR.
+        </h3>
+        <p className="r text-lg leading-relaxed text-[#D6D6DB]">
+          Fire warden training isn&rsquo;t bought by individuals. One safety officer books for a
+          floor, a site, a building. The funnel was built for solo buyers; rebuilding it around the
+          group booker changed what a single conversion was worth.
+        </p>
+        <div className="grow" />
+        <div className="flex items-end justify-between border-t-[1.5px] border-[#F5F5F7] pt-5">
+          <span
+            className="a text-4xl font-black leading-[0.9] tracking-[-0.04em] md:text-[56px]"
+            style={{color: ACCENT}}
+          >
+            [RESULT]
+          </span>
+          <span className="r text-right text-sm text-[#9A9AA2]">
+            [Add figure:
+            <br />
+            value per booking]
+          </span>
+        </div>
+      </article>
+
+      <article className="flex min-h-[520px] flex-col gap-5 rounded-[40px] border-[1.5px] border-[#0A0A0A] bg-white p-8">
+        <div className="flex items-center justify-between">
+          <span
+            className="a rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-[0.08em] text-[#0A0A0A]"
+            style={{background: ACCENT}}
+          >
+            DENSITY MODEL
+          </span>
+          <span className="r text-sm text-[#6B6B72]">Childcare first aid</span>
+        </div>
+        <h3 className="a text-3xl font-black leading-[0.95] tracking-[-0.03em] md:text-[46px]">
+          RANK SUBURBS BY DEMAND, NOT VOLUME.
+        </h3>
+        <p className="r text-lg leading-relaxed text-[#3A3A40]">
+          Childcare first aid demand clusters where centres, educators and young families
+          concentrate. Suburbs were scored on that density and rolled out in tiers: full pages where
+          demand is real, hub pages where it isn&rsquo;t.
+        </p>
+        <div className="grow" />
+        <div className="flex items-end justify-between border-t-[1.5px] border-[#0A0A0A] pt-5">
+          <span
+            className="a text-4xl font-black leading-[0.9] tracking-[-0.04em] md:text-[56px]"
+            style={{color: PRIMARY}}
+          >
+            [RESULT]
+          </span>
+          <span className="r text-right text-sm text-[#6B6B72]">
+            [Add figure:
+            <br />
+            leads or bookings per tier]
+          </span>
+        </div>
+      </article>
     </div>
   )
 }
