@@ -1,5 +1,6 @@
 import {DocumentIcon} from '@sanity/icons/Document'
 import {ImageIcon} from '@sanity/icons/Image'
+import {PinIcon} from '@sanity/icons/Pin'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export default defineType({
@@ -9,6 +10,15 @@ export default defineType({
   icon: DocumentIcon,
   // Uncomment below to have edits publish automatically as you type
   // liveEdit: true,
+  fieldsets: [
+    {
+      name: 'homepage',
+      title: 'Homepage feed',
+      description:
+        'Controls how this case study appears in the Case Files section of the homepage.',
+      options: {collapsible: true, collapsed: false},
+    },
+  ],
   fields: [
     defineField({
       name: 'title',
@@ -16,6 +26,13 @@ export default defineType({
       title: 'Title',
       type: 'string',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'subtitle',
+      title: 'Subtitle',
+      description:
+        'Shown as a subheading under the title, e.g. "How Team Partner International reached Australian real estate agencies". Also added to the page title for search engines.',
+      type: 'string',
     }),
     defineField({
       name: 'slug',
@@ -27,6 +44,62 @@ export default defineType({
         isUnique: (value, context) => context.defaultIsUnique(value, context),
       },
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'publishedAt',
+      title: 'Published at',
+      description: 'Unpinned case studies are listed newest first on the homepage.',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+    }),
+    defineField({
+      name: 'pinned',
+      title: 'Pin to homepage',
+      description: 'Pinned case studies always appear first in the homepage Case Files feed.',
+      type: 'boolean',
+      fieldset: 'homepage',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'pinOrder',
+      title: 'Pin order',
+      description: 'Lower numbers appear first among pinned case studies.',
+      type: 'number',
+      fieldset: 'homepage',
+      hidden: ({document}) => !document?.pinned,
+      validation: (rule) => rule.integer().min(0),
+    }),
+    defineField({
+      name: 'signal',
+      title: 'Signal',
+      description: 'Short mechanism label shown on the homepage card, e.g. "Referral density".',
+      type: 'string',
+      fieldset: 'homepage',
+      validation: (rule) => rule.max(40),
+    }),
+    defineField({
+      name: 'cardHeadline',
+      title: 'Card headline',
+      description: 'Short headline for the homepage card. Falls back to the title.',
+      type: 'string',
+      fieldset: 'homepage',
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: 'resultStat',
+      title: 'Headline result',
+      description: 'The big number on the homepage card, e.g. "25×" or "+340%".',
+      type: 'string',
+      fieldset: 'homepage',
+      validation: (rule) => rule.max(12),
+    }),
+    defineField({
+      name: 'resultLabel',
+      title: 'Result label',
+      description: 'What the headline result measures, e.g. "monthly revenue to retainer".',
+      type: 'string',
+      fieldset: 'homepage',
+      validation: (rule) => rule.max(60),
     }),
     defineField({
       name: 'overview',
@@ -65,7 +138,23 @@ export default defineType({
       options: {
         hotspot: true,
       },
-      validation: (rule) => rule.required(),
+      // A warning rather than an error, so a case study can be published before its hero image
+      // exists. The page shows a branded hero panel until one is added.
+      validation: (rule) => rule.required().warning('Add a cover image for the hero.'),
+    }),
+    defineField({
+      name: 'clientLogo',
+      title: 'Client logo',
+      description: 'Shown in a circle badge on the case study hero. A square image works best.',
+      type: 'image',
+      fields: [
+        defineField({
+          name: 'alt',
+          type: 'string',
+          title: 'Alt text',
+          description: 'Usually "<Client name> logo".',
+        }),
+      ],
     }),
     defineField({
       name: 'duration',
@@ -114,13 +203,20 @@ export default defineType({
               },
             ],
           },
-          styles: [],
+          styles: [
+            {title: 'Normal', value: 'normal'},
+            {title: 'Heading 2', value: 'h2'},
+            {title: 'Heading 3', value: 'h3'},
+            {title: 'Quote', value: 'blockquote'},
+          ],
         }),
         // Custom blocks
         defineArrayMember({
           name: 'timeline',
           type: 'timeline',
         }),
+        defineArrayMember({type: 'table'}),
+        defineArrayMember({type: 'callout'}),
         defineField({
           type: 'image',
           icon: ImageIcon,
@@ -152,4 +248,30 @@ export default defineType({
       ],
     }),
   ],
+  orderings: [
+    {
+      title: 'Homepage order (pinned first)',
+      name: 'homepageOrder',
+      by: [
+        {field: 'pinned', direction: 'desc'},
+        {field: 'pinOrder', direction: 'asc'},
+        {field: 'publishedAt', direction: 'desc'},
+      ],
+    },
+  ],
+  preview: {
+    select: {
+      title: 'title',
+      client: 'client',
+      pinned: 'pinned',
+      media: 'coverImage',
+    },
+    prepare({title, client, pinned, media}) {
+      return {
+        title,
+        subtitle: [pinned ? 'Pinned' : null, client].filter(Boolean).join(' · '),
+        media: pinned && !media ? PinIcon : media,
+      }
+    },
+  },
 })

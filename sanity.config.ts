@@ -15,8 +15,10 @@ import caseStudy from '@/sanity/schemas/documents/caseStudy'
 import category from '@/sanity/schemas/documents/category'
 import page from '@/sanity/schemas/documents/page'
 import post from '@/sanity/schemas/documents/post'
+import callout from '@/sanity/schemas/objects/callout'
 import duration from '@/sanity/schemas/objects/duration'
 import milestone from '@/sanity/schemas/objects/milestone'
+import table from '@/sanity/schemas/objects/table'
 import timeline from '@/sanity/schemas/objects/timeline'
 import home from '@/sanity/schemas/singletons/home'
 import settings from '@/sanity/schemas/singletons/settings'
@@ -48,6 +50,8 @@ export default defineConfig({
       // Objects
       milestone,
       timeline,
+      table,
+      callout,
     ],
   },
   plugins: [

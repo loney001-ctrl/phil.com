@@ -1,7 +1,13 @@
 import type {Metadata} from 'next'
+import {VisualEditing} from 'next-sanity/visual-editing'
 import {Inter_Tight, Newsreader} from 'next/font/google'
+import {draftMode} from 'next/headers'
 
+import {DraftModeProvider} from '@/components/DraftModeContext'
 import {siteUrl} from '@/sanity/lib/api'
+import {liveWaitFor, SanityLive} from '@/sanity/lib/live'
+
+import {handleError} from '../(website)/client-functions'
 
 const display = Inter_Tight({
   variable: '--font-home-display',
@@ -26,6 +32,14 @@ export const metadata: Metadata = {
  * generic settings-driven Navbar/Footer used everywhere else (see app/(website)/layout.tsx).
  * Deliberately not merged yet — see conversation notes / README for the plan to unify.
  */
-export default function HomeLayout({children}: LayoutProps<'/'>) {
-  return <div className={`${display.variable} ${serif.variable} home-page`}>{children}</div>
+export default async function HomeLayout({children}: LayoutProps<'/'>) {
+  const {isEnabled: isDraftMode} = await draftMode()
+  return (
+    <DraftModeProvider isDraftMode={isDraftMode}>
+      <div className={`${display.variable} ${serif.variable} home-page`}>{children}</div>
+      {/* Keeps the Sanity-driven Case Files feed fresh when case studies are published or pinned */}
+      <SanityLive onError={handleError} includeDrafts={isDraftMode} waitFor={liveWaitFor} />
+      {isDraftMode && <VisualEditing />}
+    </DraftModeProvider>
+  )
 }
