@@ -5,7 +5,6 @@ import Link from 'next/link'
 import {notFound} from 'next/navigation'
 
 import {CustomPortableText} from '@/components/CustomPortableText'
-import {Header} from '@/components/Header'
 import ImageBox from '@/components/ImageBox'
 import {studioUrl} from '@/sanity/lib/api'
 import {
@@ -17,6 +16,9 @@ import {
 } from '@/sanity/lib/live'
 import {slugsByTypeQuery, type SlugsByTypeQueryParams} from '@/sanity/lib/queries'
 import {urlForImage, urlForOpenGraphImage} from '@/sanity/lib/utils'
+
+const PRIMARY = '#1E3BC8'
+const ACCENT = '#B8FF00'
 
 export async function generateStaticParams() {
   const {data} = await sanityFetchStaticParams({
@@ -98,14 +100,7 @@ async function CachedCaseStudySlugPage({
 
   if (!data?._id) notFound()
 
-  const dataAttribute =
-    data?._id && data._type
-      ? createDataAttribute({
-          baseUrl: studioUrl,
-          id: data._id,
-          type: data._type,
-        })
-      : null
+  const dataAttribute = createDataAttribute({baseUrl: studioUrl, id: data._id, type: data._type})
 
   const {
     client,
@@ -120,136 +115,173 @@ async function CachedCaseStudySlugPage({
     site,
     tags,
     title,
-  } = data ?? {}
+  } = data
   const logoUrl = urlForImage(clientLogo)?.width(320).height(320).fit('max').url()
+  const period = formatPeriod(duration?.start, duration?.end)
 
-  const startYear = duration?.start ? new Date(duration.start).getFullYear() : undefined
-  const endYear = duration?.end ? new Date(duration?.end).getFullYear() : 'Now'
+  const facts = [
+    client ? {label: 'Client', value: client} : null,
+    period ? {label: 'Period', value: period} : null,
+    resultStat
+      ? {label: 'Result', value: [resultStat, resultLabel].filter(Boolean).join(' ')}
+      : null,
+  ].filter((fact): fact is {label: string; value: string} => fact !== null)
 
   return (
-    <div className="space-y-6" data-testid="case-study-content">
-      {/* Header */}
-      <Header
-        id={data?._id || null}
-        type={data?._type || null}
-        path={['overview']}
-        title={title || 'Untitled'}
-        description={overview}
-      />
-
-      <div className="rounded-md border">
-        {/* Hero: cover image, or a branded panel until one is added, with the client logo badge */}
-        <div className="relative">
-          {coverImage?.asset ? (
-            <ImageBox
-              data-sanity={dataAttribute?.('coverImage')}
-              image={coverImage}
-              // @TODO add alt field in schema
-              alt=""
-              classesWrapper="relative aspect-[16/9]"
-            />
-          ) : (
-            <div
-              className="relative flex aspect-[16/9] w-full flex-col justify-between overflow-hidden rounded-[3px] p-[24px] text-[#F5F5F7] md:p-[48px]"
-              style={{background: '#1E3BC8'}}
+    <article
+      className="flex flex-col gap-[40px] py-[8px] md:py-[24px]"
+      data-testid="case-study-content"
+    >
+      {/* Intro */}
+      <div className="mx-auto w-full max-w-4xl">
+        <div className="mb-[16px] flex flex-wrap items-center gap-[8px]">
+          <span className="a text-sm font-extrabold tracking-[0.12em]" style={{color: PRIMARY}}>
+            CASE FILE
+          </span>
+          {signal && (
+            <span
+              className="a rounded-full px-[12px] py-[4px] text-xs font-extrabold uppercase tracking-[0.06em] text-[#0A0A0A]"
+              style={{background: ACCENT}}
+              data-sanity={dataAttribute('signal')}
             >
-              {signal ? (
-                <span className="self-end rounded-full bg-[#B8FF00] px-[16px] py-[6px] text-xs font-extrabold uppercase tracking-[0.08em] text-[#0A0A0A] md:text-sm">
-                  {signal}
-                </span>
-              ) : (
-                <span />
-              )}
-              {resultStat && (
-                <div className="flex flex-col items-end text-right">
-                  <span
-                    className="font-black leading-[0.85] tracking-[-0.05em]"
-                    style={{fontSize: 'clamp(3.5rem, 14vw, 12rem)'}}
-                  >
-                    {resultStat}
-                  </span>
-                  {resultLabel && (
-                    <span className="mt-[8px] max-w-md text-base text-[#DCE1FA] md:text-xl">
-                      {resultLabel}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          {logoUrl && (
-            <div
-              className="absolute bottom-[16px] left-[16px] flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#0A0A0A] bg-white p-[12px] shadow-lg md:bottom-[32px] md:left-[32px] md:h-[144px] md:w-[144px] md:p-[20px]"
-              data-sanity={dataAttribute?.('clientLogo')}
-            >
-              <Image
-                src={logoUrl}
-                alt={clientLogo?.alt || (client ? `${client} logo` : 'Client logo')}
-                width={160}
-                height={160}
-                className="h-full w-full object-contain"
-              />
-            </div>
+              {signal}
+            </span>
           )}
         </div>
+        <h1
+          className="a text-4xl font-black leading-[0.95] tracking-[-0.03em] md:text-6xl"
+          data-testid="page-title"
+          data-sanity={dataAttribute('title')}
+        >
+          {title}
+        </h1>
+        {Array.isArray(overview) && (
+          <div
+            className="r mt-[24px] text-xl leading-relaxed text-[#3A3A40] md:text-2xl"
+            data-sanity={dataAttribute('overview')}
+          >
+            <CustomPortableText
+              id={data._id}
+              type={data._type}
+              path={['overview']}
+              value={overview}
+            />
+          </div>
+        )}
+      </div>
 
-        <div className="divide-inherit grid grid-cols-1 divide-y lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          {/* Duration */}
-          {!!(startYear && endYear) && (
-            <div className="p-3 lg:p-4">
-              <div className="text-xs md:text-sm">Duration</div>
-              <div className="text-md md:text-lg">
-                <span data-sanity={dataAttribute?.('duration.start')}>{startYear}</span>
-                {' - '}
-                <span data-sanity={dataAttribute?.('duration.end')}>{endYear}</span>
-              </div>
+      {/* Hero: cover image, or a branded panel until one is added, with the client logo badge */}
+      <div className="relative mx-auto w-full max-w-5xl">
+        {coverImage?.asset ? (
+          <ImageBox
+            data-sanity={dataAttribute('coverImage')}
+            image={coverImage}
+            alt=""
+            classesWrapper="relative aspect-[16/9] overflow-hidden rounded-[40px]"
+          />
+        ) : (
+          <div
+            className="flex aspect-[16/9] w-full flex-col items-end justify-end overflow-hidden rounded-[40px] p-[24px] text-right text-[#F5F5F7] md:p-[48px]"
+            style={{background: PRIMARY}}
+          >
+            {resultStat && (
+              <>
+                <span
+                  className="a font-black leading-[0.85] tracking-[-0.05em]"
+                  style={{fontSize: 'clamp(3.5rem, 14vw, 11rem)'}}
+                >
+                  {resultStat}
+                </span>
+                {resultLabel && (
+                  <span className="r mt-[8px] max-w-md text-base text-[#DCE1FA] md:text-xl">
+                    {resultLabel}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {logoUrl && (
+          <div
+            className="absolute bottom-[16px] left-[16px] flex h-[80px] w-[80px] items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#0A0A0A] bg-white p-[12px] shadow-lg md:bottom-[32px] md:left-[32px] md:h-[144px] md:w-[144px] md:p-[20px]"
+            data-sanity={dataAttribute('clientLogo')}
+          >
+            <Image
+              src={logoUrl}
+              alt={clientLogo?.alt || (client ? `${client} logo` : 'Client logo')}
+              width={160}
+              height={160}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Key facts */}
+      {(facts.length > 0 || (tags && tags.length > 0) || site) && (
+        <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-x-[24px] md:grid-cols-3">
+          {facts.map((fact) => (
+            <div
+              key={fact.label}
+              className="flex flex-col gap-[4px] border-t-[1.5px] border-[#0A0A0A] py-[14px]"
+            >
+              <span className="r text-sm text-[#6B6B72]">{fact.label}</span>
+              <span className="a text-base font-extrabold leading-snug md:text-lg">
+                {fact.value}
+              </span>
             </div>
-          )}
-
-          {/* Client */}
-          {client && (
-            <div className="p-3 lg:p-4">
-              <div className="text-xs md:text-sm">Client</div>
-              <div className="text-md md:text-lg">{client}</div>
-            </div>
-          )}
-
-          {/* Site */}
-          {site && (
-            <div className="p-3 lg:p-4">
-              <div className="text-xs md:text-sm">Site</div>
+          ))}
+          {((tags && tags.length > 0) || site) && (
+            <div className="flex flex-wrap items-center gap-[8px] border-t-[1.5px] border-[#0A0A0A] py-[14px] md:col-span-3">
+              {tags?.map((tag) => (
+                <span
+                  key={tag}
+                  className="a rounded-full border-[1.5px] border-[#0A0A0A] px-[12px] py-[4px] text-xs font-bold tracking-[0.04em]"
+                >
+                  {tag.toUpperCase()}
+                </span>
+              ))}
               {site && (
-                <Link target="_blank" className="text-md break-words md:text-lg" href={site}>
-                  {site}
+                <Link
+                  href={site}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="r ml-auto text-base underline"
+                  style={{color: PRIMARY}}
+                >
+                  Visit site
                 </Link>
               )}
             </div>
           )}
-
-          {/* Tags */}
-          <div className="p-3 lg:p-4">
-            <div className="text-xs md:text-sm">Tags</div>
-            <div className="text-md flex flex-row flex-wrap md:text-lg">
-              {tags?.map((tag, key) => (
-                <div key={key} className="mr-1 break-words">
-                  #{tag}
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
-      </div>
-
-      {/* Description */}
-      {Array.isArray(description) && (
-        <CustomPortableText
-          id={data?._id || null}
-          type={data?._type || null}
-          path={['description']}
-          paragraphClasses="font-serif max-w-3xl text-xl text-gray-600"
-          value={description}
-        />
       )}
-    </div>
+
+      {/* Body */}
+      {Array.isArray(description) && (
+        <div className="mx-auto w-full max-w-3xl">
+          <CustomPortableText
+            id={data._id}
+            type={data._type}
+            path={['description']}
+            paragraphClasses="r my-[16px] text-lg leading-relaxed text-[#3A3A40] md:text-xl"
+            value={description}
+          />
+        </div>
+      )}
+    </article>
   )
+}
+
+/** "Mar–Jul 2024", "Nov 2023 – Feb 2024", or "Mar 2024 – now". */
+function formatPeriod(start?: string | null, end?: string | null) {
+  if (!start) return null
+  const fmt = (date: Date, withYear: boolean) =>
+    date.toLocaleDateString('en-AU', {month: 'short', ...(withYear ? {year: 'numeric'} : {})})
+  const from = new Date(start)
+  if (!end) return `${fmt(from, true)} – now`
+  const to = new Date(end)
+  return from.getFullYear() === to.getFullYear()
+    ? `${fmt(from, false)}–${fmt(to, true)}`
+    : `${fmt(from, true)} – ${fmt(to, true)}`
 }

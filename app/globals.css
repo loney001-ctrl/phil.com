@@ -25,3 +25,14 @@
 .blog-page .r {
   font-family: var(--font-blog-serif), Georgia, serif;
 }
+
+/*
+ * Same brand typefaces, scoped under .case-study-page for /case-studies/[slug].
+ * See app/(website)/case-studies/[slug]/layout.tsx.
+ */
+.case-study-page .a {
+  font-family: var(--font-case-display), 'Helvetica Neue', sans-serif;
+}
+.case-study-page .r {
+  font-family: var(--font-case-serif), Georgia, serif;
+}
