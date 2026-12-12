@@ -28,6 +28,13 @@ export default defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'subtitle',
+      title: 'Subtitle',
+      description:
+        'Shown as a subheading under the title, e.g. "How Team Partner International reached Australian real estate agencies". Also added to the page title for search engines.',
+      type: 'string',
+    }),
+    defineField({
       name: 'slug',
       title: 'Slug',
       type: 'slug',

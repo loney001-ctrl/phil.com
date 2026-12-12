@@ -82,6 +82,7 @@ export type CaseStudy = {
   _updatedAt: string;
   _rev: string;
   title?: string;
+  subtitle?: string;
   slug?: Slug;
   publishedAt?: string;
   pinned?: boolean;
@@ -798,7 +799,7 @@ export type BlogIndexQueryResult = Array<{
 
 // Source: app/(website)/case-studies/[slug]/page.tsx
 // Variable: caseStudySlugPageMetadataQuery
-// Query: *[_type == "caseStudy" && slug.current == $slug][0] {      coverImage,      title,      "overview": pt::text(overview),    }
+// Query: *[_type == "caseStudy" && slug.current == $slug][0] {      coverImage,      title,      subtitle,      "overview": pt::text(overview),    }
 export type CaseStudySlugPageMetadataQueryResult = {
   coverImage: {
     asset?: SanityImageAssetReference;
@@ -808,12 +809,13 @@ export type CaseStudySlugPageMetadataQueryResult = {
     _type: "image";
   } | null;
   title: string | null;
+  subtitle: string | null;
   overview: string;
 } | null;
 
 // Source: app/(website)/case-studies/[slug]/page.tsx
 // Variable: caseStudySlugPageQuery
-// Query: *[_type == "caseStudy" && slug.current == $slug][0] {      _id,      _type,      client,      clientLogo,      coverImage,      signal,      resultStat,      resultLabel,      description,      duration,      overview,      site,      "slug": slug.current,      tags,      title,    }
+// Query: *[_type == "caseStudy" && slug.current == $slug][0] {      _id,      _type,      client,      clientLogo,      coverImage,      signal,      resultStat,      resultLabel,      description,      duration,      overview,      site,      "slug": slug.current,      subtitle,      tags,      title,    }
 export type CaseStudySlugPageQueryResult = {
   _id: string;
   _type: "caseStudy";
@@ -892,6 +894,7 @@ export type CaseStudySlugPageQueryResult = {
   }> | null;
   site: string | null;
   slug: string | null;
+  subtitle: string | null;
   tags: Array<string> | null;
   title: string | null;
 } | null;
@@ -1016,8 +1019,8 @@ declare global {
     '\n    *[_type == "post" && slug.current == $slug][0] {\n      title,\n      overview,\n      mainImage,\n      canonicalUrl,\n      noIndex,\n      publishedAt,\n      "authorName": author->name,\n    }\n  ': PostMetadataQueryResult;
     '\n    *[_type == "post" && slug.current == $slug][0] {\n      _id,\n      _type,\n      title,\n      overview,\n      body,\n      mainImage,\n      publishedAt,\n      "slug": slug.current,\n      "author": author->{name, role, image, "slug": slug.current},\n      "categories": categories[]->{title, "slug": slug.current},\n    }\n  ': PostQueryResult;
     '\n    *[_type == "post" && !(_id in path("drafts.**")) && !noIndex] | order(publishedAt desc) {\n      _id,\n      _type,\n      "slug": slug.current,\n      title,\n      overview,\n      mainImage,\n      publishedAt,\n      "author": author->{name, "slug": slug.current},\n      "categories": categories[]->{title, "slug": slug.current},\n    }\n  ': BlogIndexQueryResult;
-    '\n    *[_type == "caseStudy" && slug.current == $slug][0] {\n      coverImage,\n      title,\n      "overview": pt::text(overview),\n    }\n  ': CaseStudySlugPageMetadataQueryResult;
-    '\n    *[_type == "caseStudy" && slug.current == $slug][0] {\n      _id,\n      _type,\n      client,\n      clientLogo,\n      coverImage,\n      signal,\n      resultStat,\n      resultLabel,\n      description,\n      duration,\n      overview,\n      site,\n      "slug": slug.current,\n      tags,\n      title,\n    }\n  ': CaseStudySlugPageQueryResult;
+    '\n    *[_type == "caseStudy" && slug.current == $slug][0] {\n      coverImage,\n      title,\n      subtitle,\n      "overview": pt::text(overview),\n    }\n  ': CaseStudySlugPageMetadataQueryResult;
+    '\n    *[_type == "caseStudy" && slug.current == $slug][0] {\n      _id,\n      _type,\n      client,\n      clientLogo,\n      coverImage,\n      signal,\n      resultStat,\n      resultLabel,\n      description,\n      duration,\n      overview,\n      site,\n      "slug": slug.current,\n      subtitle,\n      tags,\n      title,\n    }\n  ': CaseStudySlugPageQueryResult;
     '{\n    "settings": *[_type == "settings"][0]{ogImage},\n    "home": *[_type == "home"][0]{\n      title,\n      "overview": pt::text(overview),\n    }\n  }': LayoutMetadataQueryResult;
     '*[_type == "home"][0]{title}': HomeTitleQueryResult;
     '{\n    "pages": *[_type == "page" && defined(slug.current)]{"slug": slug.current, _updatedAt},\n    "caseStudies": *[_type == "caseStudy" && defined(slug.current)]{"slug": slug.current, _updatedAt},\n    "posts": *[_type == "post" && defined(slug.current) && !noIndex]{"slug": slug.current, _updatedAt, publishedAt},\n  }': QueryResult;
