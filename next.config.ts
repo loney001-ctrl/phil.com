@@ -22,6 +22,16 @@ const config: NextConfig = {
       exclude: ['light-dark'],
     },
   },
+  // Old WordPress URLs on phil-loney.com (from its sitemaps), pointed at their nearest new page
+  // so existing links and search results don't 404 after the move to Vercel.
+  async redirects() {
+    return [
+      {source: '/about-me', destination: '/', permanent: true},
+      {source: '/contact', destination: '/#contact', permanent: true},
+      {source: '/what-is-growth-hacking', destination: '/blog', permanent: true},
+      {source: '/category/:slug*', destination: '/blog', permanent: true},
+    ]
+  },
   images: {
     remotePatterns: [{hostname: 'cdn.sanity.io'}],
   },
