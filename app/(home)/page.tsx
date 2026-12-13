@@ -445,12 +445,6 @@ export default function HomePage() {
           >
             WORK WITH ME
           </a>
-          <p className="r text-base text-[#B5B5BC] md:text-lg">
-            or email{' '}
-            <a href="mailto:[YOUR EMAIL]" className="text-[#F5F5F7]">
-              [YOUR EMAIL]
-            </a>
-          </p>
         </div>
         <p className="r max-w-[640px] text-lg leading-relaxed text-[#D6D6DB] md:text-xl">
           Strategy engagements for operators who&rsquo;d rather test a mechanism than buy another
@@ -467,12 +461,6 @@ export default function HomePage() {
           <p className="r text-sm text-[#6B6B72]">© 2026</p>
         </div>
         <div className="flex flex-wrap gap-6 md:gap-8 md:justify-self-end">
-          <a href="#top" className="r text-base md:text-lg">
-            Breakdowns
-          </a>
-          <a href="#top" className="r text-base md:text-lg">
-            Jarvis SEO Brief
-          </a>
           <a href="#top" className="r text-base md:text-lg">
             phil-loney.com
           </a>
